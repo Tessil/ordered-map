@@ -291,6 +291,11 @@ template <class ValueType, class KeySelect, class ValueSelect, class Hash,
           class IndexType>
 class ordered_hash : private Hash, private KeyEqual {
  private:
+  // MSVC can lose the outer template parameters in ordered_iterator when
+  // importing ordered_hash through a module.
+  using key_select = KeySelect;
+  using value_select = ValueSelect;
+
   template <typename U>
   using has_mapped_type =
       typename std::integral_constant<bool, !std::is_same<U, void>::value>;
@@ -367,17 +372,17 @@ class ordered_hash : private Hash, private KeyEqual {
     ordered_iterator& operator=(ordered_iterator&& other) = default;
 
     const typename ordered_hash::key_type& key() const {
-      return KeySelect()(*m_iterator);
+      return key_select()(*m_iterator);
     }
 
-    template <class U = ValueSelect,
+    template <class U = value_select,
               typename std::enable_if<has_mapped_type<U>::value &&
                                       IsConst>::type* = nullptr>
     const typename U::value_type& value() const {
       return U()(*m_iterator);
     }
 
-    template <class U = ValueSelect,
+    template <class U = value_select,
               typename std::enable_if<has_mapped_type<U>::value &&
                                       !IsConst>::type* = nullptr>
     typename U::value_type& value() {
