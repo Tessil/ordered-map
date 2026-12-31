@@ -23,3 +23,10 @@ target_link_libraries(tsl_ordered_map_tests PRIVATE Boost::unit_test_framework)
 # tsl::ordered_map
 add_subdirectory(../ ${CMAKE_CURRENT_BINARY_DIR}/tsl)
 target_link_libraries(tsl_ordered_map_tests PRIVATE tsl::ordered_map)  
+
+if(TARGET tsl::ordered_map_module)
+    add_executable(tsl_ordered_map_module_tests "module_tests.cpp")
+    target_link_libraries(tsl_ordered_map_module_tests PRIVATE tsl::ordered_map_module)
+    set_target_properties(tsl_ordered_map_module_tests PROPERTIES
+                          CXX_STANDARD 20 CXX_SCAN_FOR_MODULES ON)
+endif()
